@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAP ERP — Product Costing Demo</title>
+<style>
+:root{--sap-blue:#0a6ed1;--sap-blue-dark:#0854a0;--sap-navy:#17324d;--line:#d5dadd;--bg:#f5f7f9;--panel:#fff;--text:#223548;--muted:#5b6b7a;--green:#107e3e;--red:#bb0000}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font:14px "72",Arial,sans-serif;color:var(--text)}
+header{background:var(--sap-navy);color:#fff;min-height:58px;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:3px solid var(--sap-blue)}header strong{font-size:20px;letter-spacing:.2px}header small{display:block;color:#d6e6f5;margin-top:3px;font-size:12px}header>div:last-child{font-size:12px;color:#dce8f3;text-align:right}
+.app{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:calc(100vh - 61px)}aside{background:#eef2f5;border-right:1px solid var(--line);padding:14px 10px;box-shadow:1px 0 3px #1d2d3d0a}main{padding:18px 22px;min-width:0}
+.command{display:flex;gap:9px;margin:0 0 16px;align-items:center;background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:4px;box-shadow:0 1px 2px #1d2d3d0a}
+input,select,button{font:inherit;padding:9px 11px;border:1px solid #8996a3;border-radius:3px;background:#fff;color:var(--text);min-height:36px}input:focus,select:focus,button:focus{outline:2px solid #78b8f0;outline-offset:1px}input,select{max-width:100%}button{cursor:pointer;background:#f7f9fa;color:#263746;font-weight:600;border-color:#8996a3}button.primary{background:var(--sap-blue);color:#fff;border-color:var(--sap-blue)}button.primary:hover{background:var(--sap-blue-dark)}button:hover{filter:brightness(.98)}
+.navbtn{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;border:0;border-left:3px solid transparent;border-radius:0;padding:10px 11px;color:#31485d;font-weight:500}.navbtn:hover{background:#e2f0fb}.navbtn.active{background:#d9ebfa;border-left-color:var(--sap-blue);color:#075caf;font-weight:700}.group{font-size:11px;color:#687987;font-weight:700;letter-spacing:.6px;margin:18px 8px 7px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px #1d2d3d08}h2{margin:0 0 14px;color:#243f56;font-size:22px;font-weight:600}h3{margin:0 0 11px;color:#2f506b;font-size:16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}label{display:block;font-size:12px;color:#42586a;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%}.field{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;margin-top:10px;background:white;font-size:13px}th,td{border:1px solid #d5dadd;padding:9px 10px;text-align:left}th{background:#edf2f6;color:#314b60;font-weight:700}tbody tr:nth-child(even){background:#fafbfc}td.num,th.num{text-align:right}.muted{color:var(--muted)}
+.status{padding:10px 13px;background:#edf5fb;border-left:4px solid var(--sap-blue);margin-top:12px;border-radius:2px}.status.ok{border-color:var(--green);background:#f0f8f2}.status.err{border-color:var(--red);background:#fff2f2}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.metric{background:#f7f9fa;border:1px solid #d5dadd;border-top:3px solid var(--sap-blue);padding:14px;border-radius:3px}.metric b{font-size:22px;color:#243f56;display:block;margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.help{background:#fff8e7;border:1px solid #e8d7a7;padding:12px;margin-top:12px;line-height:1.55;border-radius:3px}.hidden{display:none}.pill{display:inline-block;background:#e5f2fc;color:#075caf;padding:4px 8px;border-radius:12px;font-size:11px}.report-total{background:#eaf5ff;border:1px solid #b8dafa;padding:14px;border-radius:4px;margin:12px 0}.report-total strong{font-size:24px;color:#075caf}.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.subtle{font-size:12px;color:#637789}
+@media(max-width:850px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:10px}header{align-items:flex-start;flex-direction:column}header>div:last-child{text-align:left}.command{flex-wrap:wrap}}
+@media print{header,aside,.command,#message,.no-print,footer{display:none!important}.app{display:block;min-height:0}main{padding:0}.panel{box-shadow:none;border:0;padding:0}.help{display:none}body{background:#fff}table{font-size:10pt}h2{font-size:18pt}}
+</style>
+</head>
+<body>
+<header><div><strong>XAP ERP</strong><small>Product Costing & Manufacturing Cost Control · Created by Syed Dilshad Ali</small></div><div>Training System&nbsp; | &nbsp;Plant: 1100&nbsp; | &nbsp;Currency: USD</div></header>
+<div class="app">
+<aside>
+<div class="group">MAIN MENU</div>
+<button class="navbtn active" data-page="home">Easy Access / Home</button>
+<button class="navbtn" data-page="about">About / Creator</button>
+<div class="group">MASTER DATA</div>
+<button class="navbtn" data-page="approval">ZMAT_APPR — Material Approval</button>
+<button class="navbtn" data-page="materials">MM01 / MM02 / MM03 — Materials</button>
+<button class="navbtn" data-page="bom">CS01 / CS02 / CS03 — BOM</button>
+<button class="navbtn" data-page="rates">KP26 — Activity Rates</button>
+<div class="group">COSTING</div>
+<button class="navbtn" data-page="costing">CK11N / CK13N — Cost Estimate</button>
+<button class="navbtn" data-page="release">CK24 — Release Standard Cost</button>
+<div class="group">PRODUCTION & ANALYSIS</div>
+<button class="navbtn" data-page="orders">COR1 — Process Orders</button>
+<button class="navbtn" data-page="variance">KKS2 — Variance Analysis</button>
+<button class="navbtn" data-page="reports">Reports</button>
+<div class="help"><b>Training tip</b><br>Use the Help panel on each screen. Start with sample data before entering your own practice records.</div>
+</aside>
+<main>
+<div class="command"><label for="tcode" style="margin:0">Transaction</label><input id="tcode" placeholder="Enter T-code, e.g. MM01" style="width:150px;text-transform:uppercase"><button class="primary" id="go" type="button">Execute</button><span class="muted">Enter a T-code here (MM01). Enter material numbers inside the opened screen.</span></div>
+<div id="view"></div><div id="message" class="status">Ready. Select a transaction or menu item.</div>
+<footer style="margin:18px 0 0;padding:12px 4px;border-top:1px solid #d5dadd;color:#637789;font-size:12px;text-align:center">XAP ERP · Created & Project Owner: <strong>Syed Dilshad Ali</strong> · Independent training simulator; not an official SAP product and not affiliated with SAP SE.</footer></main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('pc_'+k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('pc_'+k,JSON.stringify(v));
+let materials=get('materials',[
+{code:'ETH-001',name:'Ethylene Feedstock',type:'ROH',unit:'MT',price:750,priceUnit:1,status:'Released',approvalStatus:'Approved'},
+{code:'CAT-001',name:'Catalyst',type:'ROH',unit:'KG',price:30,priceUnit:1,status:'Released',approvalStatus:'Approved'},
+{code:'CHEM-001',name:'Process Chemicals',type:'ROH',unit:'KG',price:12,priceUnit:1,status:'Released',approvalStatus:'Approved'},
+{code:'HDPE-001',name:'HDPE Granules',type:'FERT',unit:'MT',price:1000,priceUnit:1,status:'Released',approvalStatus:'Approved'}
+]);
+// Preserve existing browser records from earlier demo versions as approved/released legacy records.
+materials.forEach(m=>{if(!m.approvalStatus){m.approvalStatus='Approved';m.status='Released';}});
+put('materials',materials);
+let bom=get('bom',[
+{parent:'HDPE-001',component:'ETH-001',qty:0.82,unit:'MT'},
+{parent:'HDPE-001',component:'CAT-001',qty:2,unit:'KG'},
+{parent:'HDPE-001',component:'CHEM-001',qty:10,unit:'KG'}
+]);
+let rates=get('rates',{electricity:45,gas:35,steam:20,labor:40,machine:30,overhead:250});
+const defaultCostDrivers={laborHours:1.5,laborRate:18,machineHours:1.0,machineRate:25,electricityKwh:120,electricityRate:0.12,gasUnits:8,gasRate:1.8,steamUnits:0.25,steamRate:22,packaging:18,quality:7,maintenance:12,scrapPct:2,yieldPct:98,factoryOHpct:15,adminOHpct:5};
+let costDrivers={...defaultCostDrivers,...get('costDrivers',{})};
+let estimates=get('estimates',[]),orders=get('orders',[]);
+let page='home',lastEstimate=null,activeTcode='',selectedReviewCode='',selectedReportEstimateId='';
+function msg(t,type=''){ $('message').className='status '+type; $('message').textContent=t; }
+function nav(p,code=''){
+  page=p;
+  const defaults={materials:'MM01',approval:'ZMAT_APPR',bom:'CS01',rates:'KP26',costing:'CK11N',release:'CK24',orders:'COR1',variance:'KKS2',reports:'REPORTS'};
+  activeTcode=code||defaults[p]||'';
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  render();
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
+const help=(en)=>`<div class="help"><b>Help:</b> ${en}</div>`;
+function field(id,label,value='',type='text'){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${String(value).replaceAll('"','&quot;')}"></div>`}
+function selectField(id,label,opts,value){return `<div class="field"><label>${label}</label><select id="${id}">${opts.map(x=>`<option ${x===value?'selected':''}>${x}</option>`).join('')}</select></div>`}
+function materialTable(){return `<table><tr><th>Material</th><th>Description</th><th>Type</th><th>Unit</th><th class="num">Price (USD / Price Unit)</th><th>Approval</th><th>Release</th><th>Actions</th></tr>${materials.map(m=>`<tr><td>${m.code}</td><td>${m.name}</td><td>${m.type}</td><td>${m.unit}</td><td class="num">${money(m.price)}</td><td>${m.approvalStatus||'Pending Approval'}</td><td>${m.status||'Not Released'}</td><td><button type="button" onclick="openMaterialForEdit('${m.code}')">Edit</button> <button type="button" class="danger" onclick="deleteMaterial('${m.code}')">Delete</button></td></tr>`).join('')}</table>`}
+function about(){return `<div class="panel"><h2>About XAP ERP</h2><p><strong>XAP ERP</strong> is an independent product-costing training and demonstration simulator.</p><p><strong>Created by:</strong> Syed Dilshad Ali</p><p><strong>Purpose:</strong> Demonstrate material master maintenance, approval workflow, BOM management, planned rates, product cost estimates, simulated cost release, process orders and variance analysis.</p><p class="muted">This is an independent training simulator. It is not an official SAP product and is not affiliated with or endorsed by SAP SE. Transaction codes and workflows are illustrative and may differ from a configured SAP system.</p></div>`}
+function home(){return `<div class="panel"><h2>XAP ERP — Easy Access</h2><p>Welcome to the product costing environment. <span class="pill">SAP-inspired training layout</span></p><div class="cards"><div class="metric">Materials<b>${materials.length}</b></div><div class="metric">BOM components<b>${bom.length}</b></div><div class="metric">Cost estimates<b>${estimates.length}</b></div><div class="metric">Process orders<b>${orders.length}</b></div></div><div class="actions"><button class="primary" onclick="nav('materials')">Open Material Master</button><button onclick="nav('costing')">Start Product Costing</button><button onclick="nav('bom')">Maintain BOM</button></div></div><div class="panel"><h3>Recommended Workflow</h3><ol><li>Check raw materials in MM03.</li><li>Review product components in CS03.</li><li>Enter utility and activity rates in KP26.</li><li>Run CK11N to calculate estimated product cost.</li><li>Review estimate and simulate CK24 release.</li><li>Create a process order and compare planned vs actual costs.</li></ol></div>${help('This is a guided training simulator with sample manufacturing data.')}`}
+function materialsPage(){
+let mode=['MM01','MM02','MM03'].includes(activeTcode)?activeTcode:'MM01';
+let intro=mode==='MM01'?'Create a new material master record.':mode==='MM02'?'Load and change an existing material master record. Changes require re-approval.':'Display an existing material master record.';
+return `<div class="panel"><h2>Material Master — ${mode}</h2><p class="muted">${intro}</p>
+<div class="grid">${field('mcode','Material Code','')}${field('mname','Description','')}${selectField('mtype','Material Type',['ROH','HALB','FERT'],'ROH')}${selectField('munit','Base Unit',['MT','KG','L','EA'],'MT')}${field('mprice','Purchase / Valuation Price (USD)','0','number')}${field('mpu','Price Unit (e.g. 1 MT or 1 KG)','1','number')}</div>
+<div class="help"><b>Important material-type guide:</b> ROH = raw material, HALB = semi-finished material, FERT = finished product. In this sample, HDPE-001 (HDPE Granules) is the finished product, so FERT is correct — do NOT change it to ROH. Its BOM raw-material components are ETH-001, CAT-001 and CHEM-001. Enter or update those component purchase prices here using MM02. CK11N reads the approved and released component prices from the BOM.</div>
+<div class="actions">
+${mode==='MM03'?'':'<button class="primary" data-action="save-material">'+(mode==='MM01'?'Create & Save Material':'Save Material Changes')+'</button>'}
+<button data-action="load-material">${mode==='MM03'?'Display Material':'Load Existing Material'}</button><button data-action="clear-material">Clear Fields</button>
+<button data-action="open-approval">Open Approval Workbench</button>
+</div><h3>Material Master Records</h3>${materialTable()}</div>
+${help('MM01 creates a new material. MM02 changes an existing material. MM03 displays a saved material. New and changed records require approval before release for costing.')}`}
+function saveMaterial(){
+let code=$('mcode').value.trim().toUpperCase(),name=$('mname').value.trim(),price=Number($('mprice').value),pu=Number($('mpu').value);
+if(!code||!name||!Number.isFinite(price)||price<0||!Number.isFinite(pu)||pu<=0){msg('Error: Enter material code, description and valid non-negative price / positive price unit.','err');return}
+let i=materials.findIndex(x=>x.code===code);
+if((activeTcode||'MM01')==="MM01" && i>=0){msg('Material already exists. Use MM02 to change an existing material.','err');return}
+if(activeTcode==="MM02" && i<0){msg('Material does not exist. Use MM01 to create a new material.','err');return}
+let old=i>=0?materials[i]:{};
+let m={...old,code,name,type:$('mtype').value,unit:$('munit').value,price,priceUnit:pu,approvalStatus:'Pending Approval',status:'Not Released',reviewerComment:'',changedAt:new Date().toISOString()};
+if(i>=0)materials[i]=m;else materials.push(m);
+put('materials',materials);render();msg('Material '+code+' saved. Status: Pending Approval. Submit it to the approval workbench for review.','ok')
+}
+function deleteMaterial(code){const m=materials.find(x=>x.code===code);if(!m)return;if(bom.some(b=>b.parent===code||b.component===code)){msg('Cannot delete '+code+' because it is used in a BOM. Remove or change the related BOM items first.','err');return}if(!confirm('Delete material '+code+'? This cannot be undone unless you restore a backup.'))return;materials=materials.filter(x=>x.code!==code);put('materials',materials);render();msg('Material '+code+' deleted.','ok')}
+function openMaterialForEdit(code){
+  nav('materials','MM02');
+  const el=$('mcode');
+  if(el){el.value=code;displayMaterial();}
+}
+function displayMaterial(){
+let code=$('mcode').value.trim().toUpperCase(),m=materials.find(x=>x.code===code);
+if(!m){msg('Material not found. Check the material code.','err');return}
+$('mname').value=m.name;$('mtype').value=m.type;$('munit').value=m.unit;$('mprice').value=m.price;$('mpu').value=m.priceUnit;
+msg('Material '+code+' loaded. Approval: '+(m.approvalStatus||'Approved')+' | Release: '+(m.status||'Released'),'ok')
+}
+function clearMaterial(){['mcode','mname','mprice','mpu'].forEach(x=>$(x).value='');}
+function approvalPage(){
+let pending=materials.filter(m=>(m.approvalStatus||'Approved')==='Pending Approval');
+let selected=materials.some(m=>m.code===selectedReviewCode)?selectedReviewCode:(pending[0]?.code||materials[0]?.code||'');
+selectedReviewCode=selected;
+let options=materials.map(m=>`<option value="${m.code}" ${m.code===selected?'selected':''}>${m.code} — ${m.name} (${m.approvalStatus||'Approved'} / ${m.status||'Released'})</option>`).join('');
+return `<div class="panel"><h2>Material Approval Workbench — ZMAT_APPR</h2>
+<p class="muted">Select a saved material, review its details, then approve or reject it. Approved materials can be released for costing.</p>
+<div class="cards"><div class="metric">Pending Approval<b>${pending.length}</b></div><div class="metric">Approved<b>${materials.filter(m=>m.approvalStatus==='Approved').length}</b></div><div class="metric">Released<b>${materials.filter(m=>m.status==='Released').length}</b></div></div>
+<table><tr><th>Material</th><th>Description</th><th>Type</th><th>Unit</th><th class="num">Price (USD / Price Unit)</th><th>Approval Status</th><th>Release Status</th></tr>
+${materials.map(m=>`<tr><td>${m.code}</td><td>${m.name}</td><td>${m.type}</td><td>${m.unit}</td><td class="num">${money(m.price)}</td><td>${m.approvalStatus||'Approved'}</td><td>${m.status||'Released'}</td></tr>`).join('')}</table>
+<h3>Reviewer Actions</h3><div class="grid"><div class="field"><label for="reviewCode">Select Material to Review</label><select id="reviewCode">${options}</select></div>${field('reviewComment','Reviewer Comment','')}</div>
+<div class="actions"><button class="primary" type="button" onclick="approveMaterial()">Approve Material</button><button type="button" onclick="rejectMaterial()">Reject Material</button><button type="button" onclick="releaseMaterial()">Release for Costing</button></div>
+<p class="muted">Workflow: Pending Approval → Approved → Released. Rejected materials must be corrected in MM02 and resubmitted.</p>
+</div>${help('This is a training approval workflow created for the XAP ERP demo. It is not an SAP standard transaction.')}`
+}
+
+function getReviewMaterial(){
+  const el=$('reviewCode');
+  const code=(el&&el.value?el.value:selectedReviewCode||'').trim().toUpperCase();
+  selectedReviewCode=code;
+  return materials.find(m=>String(m.code).toUpperCase()===code);
+}
+function persistMaterials(){put('materials',materials);}
+function approveMaterial(){
+  const m=getReviewMaterial();
+  if(!m){msg('Approval failed: select an existing material record first.','err');return;}
+  if(m.approvalStatus==='Rejected'){msg('Approval blocked: this material is Rejected. Correct and resubmit it in MM02 first.','err');return;}
+  m.approvalStatus='Approved';
+  m.status='Not Released';
+  m.reviewerComment=$('reviewComment')?.value.trim()||'Reviewed and approved';
+  m.reviewedAt=new Date().toISOString();
+  persistMaterials();
+  selectedReviewCode=m.code;
+  render();
+  msg('SUCCESS: '+m.code+' is Approved. Next action: Release for Costing.','ok');
+}
+function rejectMaterial(){
+  const m=getReviewMaterial();
+  if(!m){msg('Rejection failed: select an existing material record first.','err');return;}
+  m.approvalStatus='Rejected';
+  m.status='Not Released';
+  m.reviewerComment=$('reviewComment')?.value.trim()||'Correction required';
+  m.reviewedAt=new Date().toISOString();
+  persistMaterials();
+  selectedReviewCode=m.code;
+  render();
+  msg('REJECTED: '+m.code+'. Correct the record in MM02 and save it again for re-approval.','err');
+}
+function releaseMaterial(){
+  const m=getReviewMaterial();
+  if(!m){msg('Release failed: select an existing material record first.','err');return;}
+  if(m.approvalStatus!=='Approved'){
+    msg('Release blocked: '+m.code+' must have Approval Status = Approved. Current status: '+(m.approvalStatus||'Pending Approval')+'.','err');
+    return;
+  }
+  m.status='Released';
+  m.releasedAt=new Date().toISOString();
+  persistMaterials();
+  selectedReviewCode=m.code;
+  render();
+  msg('SUCCESS: '+m.code+' is Released and eligible for costing.','ok');
+}
+function bomPage(){return `<div class="panel"><h2>Bill of Materials — CS01 / CS02 / CS03</h2><div class="grid">${field('bparent','Header / Finished Material','HDPE-001')}${field('bcomp','Component Material','ETH-001')}${field('bqty','Component quantity per 1 MT output','0.82','number')}${selectField('bunit','Component Unit',['MT','KG','L','EA'],'MT')}</div><div class="actions"><button class="primary" onclick="saveBom()">${editingBomIndex===null?'Save BOM Item':'Update BOM Item'}</button><button onclick="showBom()">Display BOM</button><button onclick="clearBomForm()">Clear Fields</button></div><table><tr><th>Finished Product</th><th>Component</th><th>Qty per 1 MT</th><th>Unit</th><th>Actions</th></tr>${bom.map((b,i)=>`<tr><td>${b.parent}</td><td>${b.component}</td><td>${b.qty}</td><td>${b.unit}</td><td><button onclick="editBom(${i})">Edit</button> <button class="danger" onclick="deleteBom(${i})">Delete</button></td></tr>`).join('')}</table></div>${help('A BOM lists the quantities of input materials needed to make one unit of finished product. Edit or delete components using Actions.')}`}
+let editingBomIndex=null;
+function editBom(i){const b=bom[i];if(!b)return;editingBomIndex=i;nav('bom','CS02');$('bparent').value=b.parent;$('bcomp').value=b.component;$('bqty').value=b.qty;$('bunit').value=b.unit;msg('BOM item loaded. Change fields and click Update BOM Item.','ok')}
+function clearBomForm(){editingBomIndex=null;render();msg('BOM form cleared.','ok')}
+function deleteBom(i){if(!bom[i])return;if(!confirm('Delete this BOM component?'))return;bom.splice(i,1);put('bom',bom);editingBomIndex=null;render();msg('BOM item deleted.','ok')}
+function saveBom(){let parent=$('bparent').value.trim().toUpperCase(),component=$('bcomp').value.trim().toUpperCase(),qty=Number($('bqty').value),unit=$('bunit').value,componentMaterial=materials.find(x=>x.code===component);if(!materials.some(x=>x.code===parent)||!componentMaterial||qty<=0){msg('Error: Header and component must exist in Material Master; quantity must be positive.','err');return}if(componentMaterial.unit!==unit){msg('Unit mismatch: BOM unit must match the component Base Unit ('+componentMaterial.unit+').','err');return}const item={parent,component,qty,unit};if(editingBomIndex!==null&&bom[editingBomIndex]){bom[editingBomIndex]=item;editingBomIndex=null}else bom.push(item);put('bom',bom);render();msg('BOM component saved/updated.','ok')}
+function showBom(){msg('BOM displayed below.','ok')}function deleteBom(i){bom.splice(i,1);put('bom',bom);render();msg('BOM item deleted.','ok')}
+function ratesPage(){return `<div class="panel"><h2>Activity & Utility Rates — KP26 (Training)</h2><p>Enter planned consumption cost for one metric ton of output.</p><div class="grid">${Object.entries(rates).map(([k,v])=>field('r_'+k,k[0].toUpperCase()+k.slice(1)+' (USD/MT)',v,'number')).join('')}</div><button class="primary" onclick="saveRates()">Save Planned Rates</button></div>${help('KP26 is used in SAP to plan activity prices by cost center and period. This simplified demo stores rates per metric ton.')}`}
+function saveRates(){let r={};Object.keys(rates).forEach(k=>r[k]=Number($('r_'+k).value));if(Object.values(r).some(v=>!Number.isFinite(v)||v<0)){msg('Enter valid non-negative rates.','err');return}rates=r;put('rates',rates);render();msg('Planned rates saved.','ok')}
+
+function costingPage(){
+ return `<div class="panel"><h2>Product Cost Estimate — CK11N</h2>
+ <p class="muted">Enter a finished product and costing lot. The system reads raw-material prices from Material Master (MM01/MM02) and calculates material, labor, machine, utilities, packaging, quality and overhead costs with a detailed cost sheet.</p>
+ <div class="grid">${field('product','Finished Product Material','HDPE-001')}${field('lot','Costing Lot Size (MT)','100','number')}</div>
+ <div class="panel" style="background:#f8fbfe">
+ <h3>1. BOM Component Purchase Prices — Maintain in MM01 / MM02</h3>
+ <p class="muted">For HDPE-001, the finished product type is FERT. The raw materials are ETH-001, CAT-001 and CHEM-001 (ROH). Do not change HDPE-001 to ROH. Do not enter material prices in Labour / Machine / Utility fields. CK11N reads the approved and released prices of BOM components.</p>
+ <table><tr><th>Material Code</th><th>Description</th><th>Base Unit</th><th class="num">Purchase Price (USD)</th><th>Price Unit</th><th>Status</th><th>Action</th></tr>
+ ${materials.filter(m=>bom.some(b=>b.parent==='HDPE-001'&&b.component===m.code)).map(m=>`<tr><td>${m.code}</td><td>${m.name}</td><td>${m.unit}</td><td class="num">${money(m.price)}</td><td>${m.priceUnit||1} ${m.unit}</td><td>${m.approvalStatus||'Approved'} / ${m.status||'Released'}</td><td><button type="button" onclick="openMaterialForEdit('${m.code.replaceAll("'","\\'")}')">Edit Price</button></td></tr>`).join('')}
+ </table>
+ <div class="actions"><button type="button" class="primary" onclick="nav('materials','MM01')">Add New Material / Price</button><button type="button" onclick="nav('materials','MM02')">Open Material Master (MM02)</button></div>
+ </div>
+ <h3>2. Production Cost Drivers (per 1 MT of good output)</h3>
+ <div class="grid">
+ ${field('cd_laborHours','Direct Labor Hours',''+costDrivers.laborHours,'number')}
+ ${field('cd_laborRate','Labor Rate (USD / hour)',''+costDrivers.laborRate,'number')}
+ ${field('cd_machineHours','Machine Hours',''+costDrivers.machineHours,'number')}
+ ${field('cd_machineRate','Machine Rate (USD / hour)',''+costDrivers.machineRate,'number')}
+ ${field('cd_electricityKwh','Electricity Consumption (kWh)',''+costDrivers.electricityKwh,'number')}
+ ${field('cd_electricityRate','Electricity Rate (USD / kWh)',''+costDrivers.electricityRate,'number')}
+ ${field('cd_gasUnits','Gas Consumption (units)',''+costDrivers.gasUnits,'number')}
+ ${field('cd_gasRate','Gas Rate (USD / unit)',''+costDrivers.gasRate,'number')}
+ ${field('cd_steamUnits','Steam Consumption (MT)',''+costDrivers.steamUnits,'number')}
+ ${field('cd_steamRate','Steam Rate (USD / MT)',''+costDrivers.steamRate,'number')}
+ ${field('cd_packaging','Packaging Cost (USD / MT)',''+costDrivers.packaging,'number')}
+ ${field('cd_quality','Quality Control Cost (USD / MT)',''+costDrivers.quality,'number')}
+ ${field('cd_maintenance','Maintenance Cost (USD / MT)',''+costDrivers.maintenance,'number')}
+ ${field('cd_scrapPct','Material Scrap Allowance (%)',''+costDrivers.scrapPct,'number')}
+ ${field('cd_yieldPct','Production Yield (%)',''+costDrivers.yieldPct,'number')}
+ ${field('cd_factoryOHpct','Factory Overhead on Conversion (%)',''+costDrivers.factoryOHpct,'number')}
+ ${field('cd_adminOHpct','Administrative Overhead on Manufacturing Cost (%)',''+costDrivers.adminOHpct,'number')}
+ </div>
+ <div class="actions"><button class="primary" type="button" onclick="saveCostDrivers()">Save Cost Drivers</button><button type="button" onclick="calcCost()">Calculate & Save Detailed Estimate</button><button type="button" onclick="nav('bom')">Maintain BOM</button></div>
+ <h3>Saved Cost Estimates — CK13N</h3>${estimateTable()}
+ <div id="costDetail"></div></div>${help('Formula: material requirement = BOM quantity × lot size ÷ yield × (1 + scrap allowance). Direct labor = hours × hourly rate. Machine = machine hours × machine rate. Utilities = consumption × unit rate. Factory overhead is applied to labor + machine + utilities + maintenance. Administrative overhead is applied to manufacturing cost.')}`
+}
+function readCostDrivers(){
+ const keys=['laborHours','laborRate','machineHours','machineRate','electricityKwh','electricityRate','gasUnits','gasRate','steamUnits','steamRate','packaging','quality','maintenance','scrapPct','yieldPct','factoryOHpct','adminOHpct'];
+ const d={};
+ for(const k of keys){const el=$('cd_'+k);d[k]=Number(el?el.value:costDrivers[k]);if(!Number.isFinite(d[k])||d[k]<0)throw new Error('Invalid non-negative value for '+k+'.');}
+ if(d.yieldPct<=0||d.yieldPct>100)throw new Error('Production Yield must be greater than 0 and no more than 100%.');
+ return d;
+}
+function saveCostDrivers(){
+ try{costDrivers=readCostDrivers();put('costDrivers',costDrivers);msg('Production cost drivers saved successfully.','ok');}
+ catch(e){msg(e.message,'err');}
+}
+function calcCost(){
+ try{
+  const qty=Number($('lot').value),product=$('product').value.trim().toUpperCase();
+  if(!Number.isFinite(qty)||qty<=0)throw new Error('Enter a positive costing lot size.');
+  const finished=materials.find(m=>m.code===product);
+  if(!finished)throw new Error('Finished product material does not exist in Material Master.');
+  if(finished.approvalStatus!=='Approved'||finished.status!=='Released')throw new Error('Finished product must be Approved and Released before costing.');
+  const items=bom.filter(b=>b.parent===product);
+  if(!items.length)throw new Error('No BOM components found. Create a BOM first.');
+  const d=readCostDrivers();costDrivers=d;put('costDrivers',d);
+  const grossRequirementFactor=(1/(d.yieldPct/100))*(1+d.scrapPct/100);
+  const lines=items.map(b=>{
+   const m=materials.find(x=>x.code===b.component);
+   if(!m)throw new Error('BOM component '+b.component+' is missing from Material Master.');
+   if(m.approvalStatus!=='Approved'||m.status!=='Released')throw new Error('BOM component '+b.component+' must be Approved and Released.');
+   if((b.unit||m.unit)!==m.unit)throw new Error('Unit mismatch for '+b.component+': BOM uses '+b.unit+' but Material Master base unit is '+m.unit+'. Correct the BOM before costing.');
+   const required=b.qty*qty*grossRequirementFactor;
+   const cost=required*(Number(m.price)/Number(m.priceUnit||1));
+   return {code:m.code,name:m.name,qty:required,unit:b.unit,unitPrice:m.price/(m.priceUnit||1),cost};
+  });
+  const material=lines.reduce((s,x)=>s+x.cost,0);
+  const labor=qty*d.laborHours*d.laborRate;
+  const machine=qty*d.machineHours*d.machineRate;
+  const electricity=qty*d.electricityKwh*d.electricityRate;
+  const gas=qty*d.gasUnits*d.gasRate;
+  const steam=qty*d.steamUnits*d.steamRate;
+  const utilities=electricity+gas+steam;
+  const packaging=qty*d.packaging,quality=qty*d.quality,maintenance=qty*d.maintenance;
+  const conversionBase=labor+machine+utilities+maintenance;
+  const factoryOH=conversionBase*d.factoryOHpct/100;
+  const manufacturing=material+labor+machine+utilities+packaging+quality+maintenance+factoryOH;
+  const adminOH=manufacturing*d.adminOHpct/100;
+  const total=manufacturing+adminOH;
+  const est={id:'EST-'+Date.now(),date:new Date().toLocaleString(),product,lot:qty,lines,material,labor,machine,electricity,gas,steam,utilities,packaging,quality,maintenance,factoryOH,manufacturing,adminOH,total,unit:total/qty,status:'Calculated',drivers:d,yieldPct:d.yieldPct,scrapPct:d.scrapPct};
+  estimates.unshift(est);put('estimates',estimates);
+  render();msg('Detailed cost estimate '+est.id+' calculated and saved.','ok');
+  const detail=$('costDetail');
+  if(detail)detail.innerHTML=costDetailHtml(est);
+ }catch(err){msg('Costing error: '+err.message,'err');}
+}
+
+function costDetailHtml(e){
+ const rows=[['Raw Material Cost',e.material],['Direct Labour Cost',e.labor],['Machine Cost',e.machine],['Electricity Cost',e.electricity],['Gas Cost',e.gas],['Steam Cost',e.steam],['Packaging Cost',e.packaging],['Quality Control Cost',e.quality],['Maintenance Cost',e.maintenance],['Factory Overhead',e.factoryOH],['Manufacturing Cost',e.manufacturing],['Administrative Overhead',e.adminOH],['Total Product Cost',e.total]];
+ const materialRows=(e.lines||[]).map(x=>'<tr><td>'+x.code+'</td><td>'+x.name+'</td><td class="num">'+money(x.qty)+'</td><td>'+x.unit+'</td><td class="num">'+money(x.unitPrice)+'</td><td class="num">'+money(x.cost)+'</td></tr>').join('');
+ const costRows=rows.map((x,i)=>'<tr><td>'+x[0]+'</td><td class="num">'+money(x[1])+'</td><td class="num">'+money(x[1]/e.lot)+'</td></tr>').join('');
+ return '<div class="panel cost-sheet"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h3>Detailed Product Cost Sheet — '+e.id+'</h3><p>Product: <b>'+e.product+'</b> &nbsp;|&nbsp; Costing Lot: <b>'+e.lot+' MT</b> &nbsp;|&nbsp; Yield: <b>'+e.yieldPct+'%</b> &nbsp;|&nbsp; Scrap Allowance: <b>'+e.scrapPct+'%</b></p></div><div class="no-print report-actions"><button type="button" onclick="printCostSheet()">Print / Save as PDF</button></div></div><div class="report-total">Total Product Cost<br><strong>'+money(e.total)+' USD</strong><br><span>'+money(e.unit)+' USD per MT</span></div><h3>1. Raw Material Consumption & Cost</h3><table><tr><th>Component</th><th>Description</th><th class="num">Required Qty</th><th>Unit</th><th class="num">Price (USD / unit)</th><th class="num">Extended Cost (USD)</th></tr>'+materialRows+'<tr><th colspan=5>Raw Material Cost Total</th><th class="num">'+money(e.material)+'</th></tr></table><h3 style="margin-top:18px">2. Manufacturing Cost Breakdown</h3><table><tr><th>Cost Component</th><th class="num">Total Amount (USD)</th><th class="num">Cost per MT (USD)</th></tr>'+costRows+'</table><p class="subtle">Calculation basis: BOM quantities are scaled to the costing lot and adjusted for production yield and scrap allowance. Conversion, utility and overhead amounts use the saved cost-driver assumptions.</p></div>';
+}
+function printCostSheet(){window.print();}
+
+function estimateTable(){return `<table><tr><th>Estimate</th><th>Product</th><th>Lot MT</th><th class="num">Total USD</th><th class="num">USD / MT</th><th>Status</th><th>Actions</th></tr>${estimates.map(e=>`<tr><td>${e.id}</td><td>${e.product}</td><td>${e.lot}</td><td class="num">${money(e.total)}</td><td class="num">${money(e.unit)}</td><td>${e.status}</td><td><button onclick="viewReportEstimate('${e.id}')">View</button> <button class="danger" onclick="deleteEstimate('${e.id}')">Delete</button></td></tr>`).join('')}</table>`}
+function deleteEstimate(id){if(!estimates.some(x=>x.id===id))return;if(!confirm('Delete estimate '+id+'?'))return;estimates=estimates.filter(x=>x.id!==id);put('estimates',estimates);if(selectedReportEstimateId===id)selectedReportEstimateId=null;render();msg('Estimate '+id+' deleted.','ok')}
+function releasePage(){return `<div class="panel"><h2>Mark & Release Standard Cost — CK24 (Simulation)</h2><p class="muted">This is a demo release of a saved cost estimate, separate from Material Master approval and release.</p><p>Select the latest calculated estimate and simulate a standard cost release.</p>${estimateTable()}<div class="actions"><button class="primary" onclick="releaseEstimate()">Release Latest Estimate</button></div></div>${help('In a real SAP system, CK24 marking and release depends on costing variant, period, authorization and valuation settings.')}`}
+function releaseEstimate(){if(!estimates.length){msg('No cost estimate available. Run CK11N first.','err');return}estimates[0].status='Released (Simulation)';put('estimates',estimates);render();msg('Standard cost release simulated for '+estimates[0].product+'. No real accounting posting was made.','ok')}
+function ordersPage(){return `<div class="panel"><h2>Process Order — COR1 / COR2 (Training)</h2><div class="grid">${field('oprod','Product Material','HDPE-001')}${field('oqty','Order Quantity (MT)','100','number')}${field('oactual','Actual Total Cost (USD)','102000','number')}</div><button class="primary" onclick="saveOrder()">${editingOrderId?'Update Process Order':'Create / Save Process Order'}</button> <button onclick="clearOrderForm()">Clear Fields</button><table><tr><th>Order</th><th>Product</th><th>Qty MT</th><th>Planned USD</th><th>Actual USD</th><th>Actions</th></tr>${orders.map(o=>`<tr><td>${o.id}</td><td>${o.product}</td><td>${o.qty}</td><td>${money(o.planned)}</td><td>${money(o.actual)}</td><td><button onclick="editOrder('${o.id}')">Edit</button> <button class="danger" onclick="deleteOrder('${o.id}')">Delete</button></td></tr>`).join('')}</table></div>${help('Create or maintain a simulated process order. Planned cost is based on the latest estimate.')}`}
+let editingOrderId=null;
+function editOrder(id){const o=orders.find(x=>x.id===id);if(!o)return;editingOrderId=id;nav('orders','COR2');$('oprod').value=o.product;$('oqty').value=o.qty;$('oactual').value=o.actual;msg('Process order loaded for editing.','ok')}
+function clearOrderForm(){editingOrderId=null;render();msg('Process order form cleared.','ok')}
+function deleteOrder(id){if(!orders.some(x=>x.id===id))return;if(!confirm('Delete process order '+id+'? Variance report will update.'))return;orders=orders.filter(o=>o.id!==id);put('orders',orders);render();msg('Process order deleted.','ok')}
+function saveOrder(){let product=$('oprod').value.trim().toUpperCase(),qty=Number($('oqty').value),actual=Number($('oactual').value),e=estimates.find(x=>x.product===product);if(!e||qty<=0||actual<0){msg('Run CK11N for this product first. Enter valid quantity and actual cost.','err');return}if(editingOrderId){const o=orders.find(x=>x.id===editingOrderId);if(o){o.product=product;o.qty=qty;o.planned=e.unit*qty;o.actual=actual;put('orders',orders);editingOrderId=null;render();msg('Process order updated.','ok');return}}let o={id:'PO-'+(100000+orders.length+1),product,qty,planned:e.unit*qty,actual};orders.unshift(o);put('orders',orders);render();msg('Process order '+o.id+' saved.','ok')}
+function variancePage(){return `<div class="panel"><h2>Variance Analysis — KKS2 (Training)</h2><p>Compare process-order actual cost against estimate-based planned cost.</p><table><tr><th>Order</th><th>Product</th><th class="num">Planned USD</th><th class="num">Actual USD</th><th class="num">Variance USD</th><th>Result</th></tr>${orders.map(o=>{let v=o.actual-o.planned;return `<tr><td>${o.id}</td><td>${o.product}</td><td class="num">${money(o.planned)}</td><td class="num">${money(o.actual)}</td><td class="num">${money(v)}</td><td>${v>0?'Over plan':v<0?'Under plan':'On plan'}</td></tr>`}).join('')}</table></div>${help('Variance = Actual cost minus planned cost. Positive means actual cost exceeded plan.')}`}
+function reportsPage(){
+ const latest=estimates.find(e=>e.id===selectedReportEstimateId)||estimates[0]||null;
+ const total=latest?latest.unit:0;
+ const history=estimates.map(e=>`<tr><td>${e.id}</td><td>${e.product}</td><td>${e.lot}</td><td class="num">${money(e.total)}</td><td class="num">${money(e.unit)}</td><td>${e.status}</td><td class="no-print"><button type="button" onclick="viewReportEstimate('${e.id}')">View Cost Sheet</button></td></tr>`).join('');
+ return `<div class="panel"><h2>Costing Reports & Analysis</h2><div class="cards"><div class="metric">Latest unit cost<b>${total?money(total)+' USD/MT':'—'}</b></div><div class="metric">Saved estimates<b>${estimates.length}</b></div><div class="metric">Process orders<b>${orders.length}</b></div></div><div class="actions no-print"><button type="button" onclick="exportData()">Export data (JSON)</button><button type="button" onclick="nav('costing','CK11N')">New Cost Estimate</button></div><h3>Cost Estimate History</h3><table><tr><th>Estimate</th><th>Product</th><th>Lot MT</th><th class="num">Total USD</th><th class="num">USD / MT</th><th>Status</th><th class="no-print">Action</th></tr>${history||'<tr><td colspan=7>No cost estimates saved yet.</td></tr>'}</table></div>${latest?costDetailHtml(latest):'<div class="panel"><p>No detailed cost sheet is available yet. Run CK11N to create an estimate.</p></div>'}${help('Select View Cost Sheet on any estimate to review raw-material consumption, direct labour, machine, utilities, packaging, quality, maintenance and overheads. Use Print / Save as PDF to create a report copy.')}`;
+}
+function viewReportEstimate(id){selectedReportEstimateId=id;render();msg('Detailed cost sheet loaded for '+id+'.','ok');}
+
+function exportData(){let blob=new Blob([JSON.stringify({materials,bom,rates,estimates,orders},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='xap-erp-training-data.json';a.click();URL.revokeObjectURL(a.href);msg('Training data exported.','ok')}
+function resetDemo(){if(!confirm('Reset all saved practice data to the original demo dataset?'))return;['materials','bom','rates','estimates','orders'].forEach(k=>localStorage.removeItem('pc_'+k));location.reload()}
+function render(){let v=$('view');v.innerHTML=({home,about,materials:materialsPage,approval:approvalPage,bom:bomPage,rates:ratesPage,costing:costingPage,release:releasePage,orders:ordersPage,variance:variancePage,reports:reportsPage}[page]||home)()}
+const codes={
+MM01:'materials',MM02:'materials',MM03:'materials',ZMAT_APPR:'approval',
+CS01:'bom',CS02:'bom',CS03:'bom',CRC1:'rates',C201:'rates',
+KS01:'rates',KL01:'rates',KP26:'rates',
+CK11N:'costing',CK13N:'costing',CK24:'release',CK40N:'costing',
+COR1:'orders',COR2:'orders',COR3:'orders',MIGO:'orders',COR6N:'orders',
+KKS2:'variance',KO88:'variance',KKBC_ORD:'reports'
+};
+function runCode(){
+  let raw=$('tcode').value.trim().toUpperCase();
+  let c=raw.replace(/^\/N\s*/,'').replace(/\s+/g,'');
+  // Correct a common keyboard/font confusion where the final digit 1 is entered as !.
+  if(c==='MM0!') c='MM01';
+  $('tcode').value=c;
+  if(!c){msg('Enter a transaction code, for example MM01 or CK11N.','err');return;}
+  if(codes[c]){
+    nav(codes[c],c);
+    msg(c+' opened successfully. Complete the fields on the transaction screen.','ok');
+  } else {
+    msg(c+' is not supported in this demo. Try MM01, MM02, MM03, ZMAT_APPR, CS01, KP26 or CK11N.','err');
+  }
+}
+$('go').addEventListener('click', runCode);
+$('tcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runCode();}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]'); if(!b)return;
+  const a=b.dataset.action;
+  if(a==='save-material') saveMaterial();
+  else if(a==='load-material') displayMaterial();
+  else if(a==='clear-material') clearMaterial();
+  else if(a==='open-approval') nav('approval','ZMAT_APPR');
+  else if(a==='approve-material') approveMaterial();
+  else if(a==='reject-material') rejectMaterial();
+  else if(a==='release-material') releaseMaterial();
+});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='reviewCode')selectedReviewCode=e.target.value;});
+window.addEventListener('error',e=>msg('Application error: '+(e.message||'Please reload the demo and try again.'),'err'));
+window.runDilshadTransaction = runCode;
+render();
+</script>
+</body></html>
